@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-052929-3B2D-KhesinLiConnectedEncoderClassSizes",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For positive integers $n>k$, consider an equivalence class of normalized, labelled encoder graphs of $[n,k]$ codes, formed by the moves described below. If every graph in the class has a single connected component, the number of distinct graphs in the class is divisible by $3^k$.",
+          "title": "Khesin–Li Conjecture 7.1 on divisibility of connected encoder class sizes",
+          "value": "The conjecture asks whether the powers of three observed in the tables follow from a uniform divisibility law for every $n>k$, with one factor of three for every input."
+        },
+        "zh": {
+          "statement": "对正整数 $n>k$，考虑 $[n,k]$ 码的规范化带标号编码器图在下述操作下的任一等价类。若类中每张图都只有一个连通分量，则类中不同图的数量可被 $3^k$ 整除。",
+          "title": "Khesin–Li 关于连通编码器等价类大小整除性的猜想 7.1",
+          "value": "猜想研究表格中的三的幂是否来自适用于所有 $n>k$ 的整除规律，即每个输入都贡献一个因子三。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Andrey Boris Khesin",
+          "Alexander M. Li"
+        ],
+        "locator": "arXiv:2406.12083v1, Section 7, Conjecture 7.1 (p. 20). See Section 7 (p. 19) for the enumeration and the captions of Figures 11 and 12 (pp. 20–21) for the class restriction.",
+        "path": "README.md",
+        "prior_credit": "Khesin and Li posed Conjecture 7.1 and tabulated examples. The TrureTuring project proved the normalized graph formulation in D5.S3.Quantum.Codes.KhesinLiEquivalenceClasses.result at commit 837f9c718ae0607cf45876459311ba4677717d22, using a free action of a product of k cyclic groups of order three. The equivalence of the graph operations with physical Clifford code equivalence is the subject of Conjecture 6.3.",
+        "revision": "14043ac5e36f45185297913131c69e9db630cbbf",
+        "sha256": "e20064c5d0c8246e9e6d83799ff93b96edc655dbcd8fed80533b6dfddfdbe849"
+      },
+      "state": "preparing",
+      "target_digest": "bef73b0c5e458385bc4dec00b59f81539afe01a8662fbc097d8d22e93a4bb054"
+    }
+  }
 }
