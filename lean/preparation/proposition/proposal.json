@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For positive integers $n>k$, consider an equivalence class of normalized, labelled encoder graphs of $[n,k]$ codes, formed by the moves described below.",
+      "id": "positive-code-parameters",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, 0 < k → k < n →\n    ∀ G : SimpleGraph (Fin k ⊕ Fin n), khesinLiNormalized G →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An encoder is a simple graph on $k$ labelled input vertices and $n$ labelled output vertices, with local Clifford decorations erased. A normalized graph has no input–input or pivot–pivot edges. Its first $k$ outputs are the pivots, and the input–pivot adjacency block is the identity. The input–output block is thus in reduced row echelon form.",
+      "id": "normalized-labelled-encoders",
+      "lean_fragment": "/-- Normalized encoders have no input-input or pivot-pivot edges and an identity pivot block. -/\ndef khesinLiNormalized {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  (∀ i j : Fin k, ¬ G.Adj (Sum.inl i) (Sum.inl j)) ∧\n  (∀ (i : Fin k) (j : Fin n), j.val < k →\n    (G.Adj (Sum.inl i) (Sum.inr j) ↔ j.val = i.val)) ∧\n  (∀ j j' : Fin n, j.val < k → j'.val < k →\n    ¬ G.Adj (Sum.inr j) (Sum.inr j'))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A generating step starts at a normalized graph and applies one of the graph moves in Conjecture 6.3: local complementation at any vertex (toggle edges between distinct neighbors), an output permutation, an input permutation, addition of one input row to a distinct input row in the input–output adjacency matrix over $\\mathbb{F}_2$, or deletion of an input–input edge.",
+      "id": "decoration-free-generator-moves",
+      "lean_fragment": "/-- Add input row `j` to input row `i` modulo two. -/\ndef khesinLiAddInputRow {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n))\n    (i j : Fin k) : SimpleGraph (Fin k ⊕ Fin n) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl a, Sum.inr o =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o))\n          (G.Adj (Sum.inl j) (Sum.inr o)) else G.Adj x y\n    | Sum.inr o, Sum.inl a =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o))\n          (G.Adj (Sum.inl j) (Sum.inr o)) else G.Adj x y\n    | _, _ => G.Adj x y\n\n/-- The five decoration-free encoder moves from Conjecture 6.3. -/\ninductive khesinLiEncoderStep {k n : ℕ} :\n    SimpleGraph (Fin k ⊕ Fin n) → SimpleGraph (Fin k ⊕ Fin n) → Prop\n  | complement (G : SimpleGraph (Fin k ⊕ Fin n)) (v : Fin k ⊕ Fin n) :\n      khesinLiEncoderStep G\n        (SimpleGraph.fromRel fun x y => Xor (G.Adj x y) (G.Adj v x ∧ G.Adj v y))\n  | permuteOutputs (G : SimpleGraph (Fin k ⊕ Fin n)) (σ : Equiv.Perm (Fin n)) :\n      khesinLiEncoderStep G\n        (G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding)\n  | permuteInputs (G : SimpleGraph (Fin k ⊕ Fin n)) (τ : Equiv.Perm (Fin k)) :\n      khesinLiEncoderStep G\n        (G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding)\n  | rowOperation (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) (h : i ≠ j) :\n      khesinLiEncoderStep G (khesinLiAddInputRow G i j)\n  | removeInputEdge (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) :\n      khesinLiEncoderStep G (G.deleteEdges {s(Sum.inl i, Sum.inl j)})",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Then apply a finite, possibly empty sequence of input and output permutations, input row additions, and deletions of input–input edges to reach a normalized graph.",
+      "id": "renormalized-step",
+      "lean_fragment": "/-- The operations used to renormalize an encoder after one encoder move. -/\ninductive khesinLiRenormStep {k n : ℕ} :\n    SimpleGraph (Fin k ⊕ Fin n) → SimpleGraph (Fin k ⊕ Fin n) → Prop\n  | permuteOutputs (G : SimpleGraph (Fin k ⊕ Fin n)) (σ : Equiv.Perm (Fin n)) :\n      khesinLiRenormStep G\n        (G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding)\n  | permuteInputs (G : SimpleGraph (Fin k ⊕ Fin n)) (τ : Equiv.Perm (Fin k)) :\n      khesinLiRenormStep G\n        (G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding)\n  | rowOperation (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) (h : i ≠ j) :\n      khesinLiRenormStep G (khesinLiAddInputRow G i j)\n  | removeInputEdge (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) :\n      khesinLiRenormStep G (G.deleteEdges {s(Sum.inl i, Sum.inl j)})\n\n/-- Normalized encoders have no input-input or pivot-pivot edges and an identity pivot block. -/\ndef khesinLiNormalized {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  (∀ i j : Fin k, ¬ G.Adj (Sum.inl i) (Sum.inl j)) ∧\n  (∀ (i : Fin k) (j : Fin n), j.val < k →\n    (G.Adj (Sum.inl i) (Sum.inr j) ↔ j.val = i.val)) ∧\n  (∀ j j' : Fin n, j.val < k → j'.val < k →\n    ¬ G.Adj (Sum.inr j) (Sum.inr j'))\n\n/-- One encoder move followed by a possibly empty renormalization sequence. -/\ndef khesinLiNormalizedStep {k n : ℕ}\n    (G H : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  khesinLiNormalized G ∧ khesinLiNormalized H ∧\n    ∃ Z, khesinLiEncoderStep G Z ∧\n      Relation.ReflTransGen khesinLiRenormStep Z H",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The classes are those of the equivalence relation generated by these steps. Each distinct labelled normalized adjacency matrix contributes one member.",
+      "id": "labelled-equivalence-class-cardinality",
+      "lean_fragment": "/-- The cardinality of a normalized labelled encoder equivalence class. -/\nnoncomputable def khesinLiClassSize {k n : ℕ}\n    (G : SimpleGraph (Fin k ⊕ Fin n)) : ℕ :=\n  Nat.card {H : SimpleGraph (Fin k ⊕ Fin n) //\n    khesinLiNormalized H ∧ Relation.EqvGen khesinLiNormalizedStep G H}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If every graph in the class has a single connected component, the number of distinct graphs in the class is divisible by $3^k$.",
+      "id": "connected-class-divisibility",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, 0 < k → k < n →\n    ∀ G : SimpleGraph (Fin k ⊕ Fin n), khesinLiNormalized G →\n      (∀ H : SimpleGraph (Fin k ⊕ Fin n), khesinLiNormalized H →\n        Relation.EqvGen khesinLiNormalizedStep G H → H.Connected) →\n      3 ^ k ∣ khesinLiClassSize G",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-14043ac5e36f45185297913131c69e9db630cbbf",
+  "reading": {
+    "en": {
+      "contribution": "The Lean statement specifies the Section 7 labelled normalized graphs, the moves and renormalization, and the finite class cardinality. It asserts divisibility by 3^k when every normalized member is connected.",
+      "credit": "Andrey Boris Khesin and Alexander M. Li posed Conjecture 7.1 in arXiv:2406.12083v1, 17 June 2024. The TrureTuring theorem at revision 837f9c718ae0607cf45876459311ba4677717d22 proves the normalized labelled graph formulation by a free action.",
+      "motivation": "Figures 11 and 12 show a factor of three for one input and a factor of nine for two inputs. Conjecture 7.1 asks whether one factor of three per input holds uniformly for connected encoder classes.",
+      "statement": "For positive integers $n>k$, consider an equivalence class of normalized, labelled encoder graphs of $[n,k]$ codes, formed by the moves described below. If every graph in the class has a single connected component, the number of distinct graphs in the class is divisible by $3^k$.",
+      "title": "Khesin–Li Conjecture 7.1 on divisibility of connected encoder class sizes"
+    },
+    "zh": {
+      "contribution": "Lean 给出第 7 节所用的规范化带标号图、生成步骤与重规范化，并以有限基数计数等价类。命题断言当每个规范化成员都连通时，类大小可被 3^k 整除。",
+      "credit": "Andrey Boris Khesin 与 Alexander M. Li 在 2024 年 6 月 17 日的 arXiv:2406.12083v1 提出猜想 7.1。TrureTuring 在固定提交 837f9c718ae0607cf45876459311ba4677717d22 以自由群作用证明了规范化带标号图命题。",
+      "motivation": "图 11 的单输入编码器等价类大小都有因子 3，图 12 的双输入等价类大小都有因子 9。猜想 7.1 询问连通类是否普遍每增加一个输入就多一个因子 3。",
+      "statement": "对正整数 $n>k$，考虑 $[n,k]$ 码的规范化带标号编码器图在下述操作下的任一等价类。若类中每张图都只有一个连通分量，则类中不同图的数量可被 $3^k$ 整除。",
+      "title": "Khesin–Li 关于连通编码器等价类大小整除性的猜想 7.1"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-052929-3B2D-KhesinLiConnectedEncoderClassSizes",
+  "review_scope": {
+    "boundary_cases": "At n = k+1 there is one free output and the free-free block has no off-diagonal entries. The statement includes this case and excludes k = 0 and n = k.",
+    "correspondence": {
+      "conclusion": "For every such class, the number of distinct labelled normalized encoder graphs is a multiple of the kth power of three.",
+      "correspondence": "The identity pivot block implements full-rank reduced row echelon form with pivots first. XOR implements toggling and binary row addition. Equivalence closure implements disjoint-set unions, and Nat.card on the normalized subtype counts distinct matrices.",
+      "definitions": "The carrier consists of labelled simple graphs on inputs and outputs with local decorations erased. The fixed adjacency blocks give the normalization, and the finite equivalence classes use one encoder move followed by graph renormalization.",
+      "hypotheses": "The natural numbers k and n satisfy 0 < k < n. The representative G is normalized and every normalized graph in its generated class is connected.",
+      "reviewer": "site-review-grF936T1vyim6N_cSEudD_PbDux8DT4tjZBrUCljiSY",
+      "scope": "The scope is the Section 7 normalization and operation-generated graph classes, with successful renormalization paths made explicit. Definition 6.2 and Conjecture 6.3 address physical code equivalence. General exact sizes and numbers of classes are separate questions.",
+      "source_statement": "Khesin and Li, Equivalence Classes of Quantum Error-Correcting Codes, arXiv:2406.12083v1, Section 7, Conjecture 7.1, p. 20, with the enumeration on p. 19 and the captions of Figures 11 and 12 on pp. 20–21."
+    },
+    "dependencies": "The target depends on Mathlib simple graphs, closures of relations, connectedness and natural cardinality. The pinned TrureTuring theorem is a proof dependency of Solution.lean.",
+    "domains": "The parameters are natural numbers with 0 < k < n. The graph vertices form Fin k ⊕ Fin n, with disjoint label sets and the first k outputs interpreted as pivots.",
+    "nonvacuity": "The smallest admissible pair k = 1, n = 2 has the three connected normalized graphs of Figure 11(b). The fourth normalized graph has an isolated free output and belongs to the disconnected case.",
+    "preparer": "site-publication-14043ac5e36f45185297913131c69e9db630cbbf",
+    "reviewer": "site-review-grF936T1vyim6N_cSEudD_PbDux8DT4tjZBrUCljiSY",
+    "source_sha256": "e20064c5d0c8246e9e6d83799ff93b96edc655dbcd8fed80533b6dfddfdbe849",
+    "target_digest": "bef73b0c5e458385bc4dec00b59f81539afe01a8662fbc097d8d22e93a4bb054"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Andrey Boris Khesin",
+      "Alexander M. Li"
+    ],
+    "locator": "arXiv:2406.12083v1, Section 7, Conjecture 7.1 (p. 20). See Section 7 (p. 19) for the enumeration and the captions of Figures 11 and 12 (pp. 20–21) for the class restriction.",
+    "path": "README.md",
+    "prior_credit": "Khesin and Li posed Conjecture 7.1 and tabulated examples. The TrureTuring project proved the normalized graph formulation in D5.S3.Quantum.Codes.KhesinLiEquivalenceClasses.result at commit 837f9c718ae0607cf45876459311ba4677717d22, using a free action of a product of k cyclic groups of order three. The equivalence of the graph operations with physical Clifford code equivalence is the subject of Conjecture 6.3.",
+    "revision": "14043ac5e36f45185297913131c69e9db630cbbf",
+    "sha256": "e20064c5d0c8246e9e6d83799ff93b96edc655dbcd8fed80533b6dfddfdbe849"
+  },
+  "source_digest": "e20064c5d0c8246e9e6d83799ff93b96edc655dbcd8fed80533b6dfddfdbe849",
+  "sources": {
+    "README.md": {
+      "sha256": "e20064c5d0c8246e9e6d83799ff93b96edc655dbcd8fed80533b6dfddfdbe849"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Bipartite\n\n/- Definitions adapted from TrureTuring's KhesinLiEquivalenceClasses\n   (Apache-2.0, revision 837f9c718ae0607cf45876459311ba4677717d22). -/\n\n/-- Add input row `j` to input row `i` modulo two. -/\ndef khesinLiAddInputRow {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n))\n    (i j : Fin k) : SimpleGraph (Fin k ⊕ Fin n) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl a, Sum.inr o =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o))\n          (G.Adj (Sum.inl j) (Sum.inr o)) else G.Adj x y\n    | Sum.inr o, Sum.inl a =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o))\n          (G.Adj (Sum.inl j) (Sum.inr o)) else G.Adj x y\n    | _, _ => G.Adj x y\n\n/-- The five decoration-free encoder moves from Conjecture 6.3. -/\ninductive khesinLiEncoderStep {k n : ℕ} :\n    SimpleGraph (Fin k ⊕ Fin n) → SimpleGraph (Fin k ⊕ Fin n) → Prop\n  | complement (G : SimpleGraph (Fin k ⊕ Fin n)) (v : Fin k ⊕ Fin n) :\n      khesinLiEncoderStep G\n        (SimpleGraph.fromRel fun x y => Xor (G.Adj x y) (G.Adj v x ∧ G.Adj v y))\n  | permuteOutputs (G : SimpleGraph (Fin k ⊕ Fin n)) (σ : Equiv.Perm (Fin n)) :\n      khesinLiEncoderStep G\n        (G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding)\n  | permuteInputs (G : SimpleGraph (Fin k ⊕ Fin n)) (τ : Equiv.Perm (Fin k)) :\n      khesinLiEncoderStep G\n        (G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding)\n  | rowOperation (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) (h : i ≠ j) :\n      khesinLiEncoderStep G (khesinLiAddInputRow G i j)\n  | removeInputEdge (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) :\n      khesinLiEncoderStep G (G.deleteEdges {s(Sum.inl i, Sum.inl j)})\n\n/-- The operations used to renormalize an encoder after one encoder move. -/\ninductive khesinLiRenormStep {k n : ℕ} :\n    SimpleGraph (Fin k ⊕ Fin n) → SimpleGraph (Fin k ⊕ Fin n) → Prop\n  | permuteOutputs (G : SimpleGraph (Fin k ⊕ Fin n)) (σ : Equiv.Perm (Fin n)) :\n      khesinLiRenormStep G\n        (G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding)\n  | permuteInputs (G : SimpleGraph (Fin k ⊕ Fin n)) (τ : Equiv.Perm (Fin k)) :\n      khesinLiRenormStep G\n        (G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding)\n  | rowOperation (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) (h : i ≠ j) :\n      khesinLiRenormStep G (khesinLiAddInputRow G i j)\n  | removeInputEdge (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) :\n      khesinLiRenormStep G (G.deleteEdges {s(Sum.inl i, Sum.inl j)})\n\n/-- Normalized encoders have no input-input or pivot-pivot edges and an identity pivot block. -/\ndef khesinLiNormalized {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  (∀ i j : Fin k, ¬ G.Adj (Sum.inl i) (Sum.inl j)) ∧\n  (∀ (i : Fin k) (j : Fin n), j.val < k →\n    (G.Adj (Sum.inl i) (Sum.inr j) ↔ j.val = i.val)) ∧\n  (∀ j j' : Fin n, j.val < k → j'.val < k →\n    ¬ G.Adj (Sum.inr j) (Sum.inr j'))\n\n/-- One encoder move followed by a possibly empty renormalization sequence. -/\ndef khesinLiNormalizedStep {k n : ℕ}\n    (G H : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  khesinLiNormalized G ∧ khesinLiNormalized H ∧\n    ∃ Z, khesinLiEncoderStep G Z ∧\n      Relation.ReflTransGen khesinLiRenormStep Z H\n\n/-- The cardinality of a normalized labelled encoder equivalence class. -/\nnoncomputable def khesinLiClassSize {k n : ℕ}\n    (G : SimpleGraph (Fin k ⊕ Fin n)) : ℕ :=\n  Nat.card {H : SimpleGraph (Fin k ⊕ Fin n) //\n    khesinLiNormalized H ∧ Relation.EqvGen khesinLiNormalizedStep G H}\n\n/-- Khesin and Li's Conjecture 7.1 in the normalized labelled graph model. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, 0 < k → k < n →\n    ∀ G : SimpleGraph (Fin k ⊕ Fin n), khesinLiNormalized G →\n      (∀ H : SimpleGraph (Fin k ⊕ Fin n), khesinLiNormalized H →\n        Relation.EqvGen khesinLiNormalizedStep G H → H.Connected) →\n      3 ^ k ∣ khesinLiClassSize G\n",
+    "state": "preparing",
+    "target_digest": "bef73b0c5e458385bc4dec00b59f81539afe01a8662fbc097d8d22e93a4bb054"
+  },
+  "target_id": "proposition"
+}
