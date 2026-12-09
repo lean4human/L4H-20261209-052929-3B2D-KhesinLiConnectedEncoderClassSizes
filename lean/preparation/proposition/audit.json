@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The inequalities exclude graph states with k = 0 and encoders with n = k. They retain the one-free-output case n = k+1.",
+      "clause": "positive-code-parameters",
+      "conclusion": "Quantifying over a normalized representative G reaches every generated class because each class has a normalized member.",
+      "definitions": "The two Fin types index the input and output vertices respectively, and their disjoint sum keeps their labels distinct.",
+      "dependencies": "Natural number inequalities and separate Fin labels retain the source's bounds and the distinct input and output roles.",
+      "hypotheses": "Over the natural numbers, 0 < k and k < n entail 0 < n and impose exactly the printed positive-integer bounds.",
+      "nonvacuity": "At k = 1 and n = 2 the connected encoder class has size three, as displayed in Figure 11(b).",
+      "quantifiers": "Conjecture 7.1 ranges over every pair of positive integers with n strictly greater than k and over each eligible class at those parameters.",
+      "scope_and_credit": "Khesin and Li give the [n,k] convention and explicitly state the positive-integer bounds in Section 7, p. 20 of arXiv:2406.12083v1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With n = k+1 the free-free block has no off-diagonal entry. SimpleGraph already supplies symmetry and excludes loops.",
+      "clause": "normalized-labelled-encoders",
+      "conclusion": "The remaining adjacency entries are exactly the input-free, pivot-free and free-free entries identified as variable in the enumeration on p. 19.",
+      "definitions": "The first k output columns form the identity, giving full row rank and reduced row echelon form with the designated pivot order. Both fixed same-side blocks have zero off-diagonal entries.",
+      "dependencies": "SimpleGraph supplies an undirected loopless graph and Fin.val gives the designated pivot indices. Local Clifford decorations are erased in the carrier.",
+      "hypotheses": "The target assumes 0 < k < n, so every input i has the designated same-index pivot and at least one free output exists.",
+      "nonvacuity": "Attach each matched pivot and all other free outputs to a chosen free output. The fixed input-pivot edges then give a connected normalized graph.",
+      "quantifiers": "Normalization is a predicate on each labelled graph with the prescribed input and output counts, with the constraints quantified over the relevant vertex pairs.",
+      "scope_and_credit": "Claim 6.4 and the example matrix on p. 19 specify the pivot convention and free blocks. Section 6, pp. 18–19, explains the erasure of local Clifford decorations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Deletion of an absent edge, including when the two input indices coincide, or an identity permutation leaves the graph unchanged.",
+      "clause": "decoration-free-generator-moves",
+      "conclusion": "The five constructors implement graph operations 1–5 in Conjecture 6.3, with separate relabeling of the two sides and deletion restricted to input pairs.",
+      "definitions": "Local complementation XORs an edge with common membership in the center neighborhood. Row addition XORs entries across each output column and updates both adjacency orientations.",
+      "dependencies": "For the symmetric predicates here, SimpleGraph.fromRel gives the indicated off-diagonal adjacency and removes loops. Equiv.sumCongr relabels one side and deleteEdges deletes the unordered edge.",
+      "hypotheses": "The center has no loop, so local complementation keeps its incident edges. The distinct-row condition makes binary row addition invertible.",
+      "nonvacuity": "On three vertices, complementing an input whose neighbors are its pivot and the free output toggles the edge joining the two neighbors.",
+      "quantifiers": "At fixed dimensions an operation may choose any vertex, any permutation of one side, two distinct input rows or an input pair for deletion.",
+      "scope_and_credit": "Definition 2.7 and Conjecture 6.3, pp. 6 and 17–19, give the graph action. Operation 6 changes erased decorations. The separate completeness conjecture relates the moves to Definition 6.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An already normalized result can use zero renormalization steps. An intermediate that admits no successful restoration supplies no normalized endpoint.",
+      "clause": "renormalized-step",
+      "conclusion": "One move followed by successful restoration of the fixed blocks supplies one union step, implementing the Section 7 description at graph level.",
+      "definitions": "Renormalization uses two kinds of permutations, binary row addition and deletion of input-input edges. ReflTransGen specifies finite paths including the empty path.",
+      "dependencies": "Reflexivity in ReflTransGen captures the zero-step case and its transitive construction adds exactly the permitted finite compositions.",
+      "hypotheses": "Both endpoints satisfy the normalization predicate. The graph after the first move may have input-input edges or a changed pivot block.",
+      "nonvacuity": "Local complementation at an input or a matched pivot preserves the fixed blocks and yields a generating step with an empty renormalization path.",
+      "quantifiers": "For any normalized pair G and H, a generating step requires an intermediate Z and a finite permitted path from Z to H.",
+      "scope_and_credit": "Section 7, p. 19, describes input-edge deletion, binary row reduction and repositioning pivots. The manuscript makes the graph relation explicit through successful sequences of those moves.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Reflexivity includes the representative even when every move returns the same graph. Distinct witnesses of membership contribute no multiplicity.",
+      "clause": "labelled-equivalence-class-cardinality",
+      "conclusion": "Each class member contributes exactly one labelled adjacency matrix, corresponding to one distinct integer encoding in the paper's disjoint-set computation.",
+      "definitions": "EqvGen is the reflexive, symmetric and transitive closure of the normalized generating relation. Nat.card counts the subtype of normalized class members.",
+      "dependencies": "Graph extensionality identifies a graph by adjacency and proof irrelevance identifies the subtype's membership witnesses. Nat.card then gives ordinary finite cardinality.",
+      "hypotheses": "The fixed vertex labels give a finite carrier because each simple graph is determined by one bit for every unordered pair of distinct vertices.",
+      "nonvacuity": "For the connected [2,1] class, the three nonzero choices of incidence from the free output to the input-pivot pair give three distinct labelled matrices.",
+      "quantifiers": "Class membership ranges over every normalized labelled graph H of the same dimensions that is EqvGen-related to the representative G.",
+      "scope_and_credit": "Section 7, p. 19, counts distinct normalized encoders by their binary encoding on variable edges, followed by disjoint-set merging of the concrete labelled matrices.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A class with a disconnected normalized member fails the hypothesis. The boundary case n = k+1 still has the asserted divisibility by 3^k.",
+      "clause": "connected-class-divisibility",
+      "conclusion": "The exact consequent is that three raised to the number k of inputs divides the finite class cardinality in the natural numbers.",
+      "definitions": "SimpleGraph.Connected requires a nonempty graph and a path between every pair of vertices. The domains already ensure nonemptiness.",
+      "dependencies": "The target uses graph connectivity and natural power, divisibility and finite cardinality. The independently compiled upstream theorem proves this graph formulation by a free action.",
+      "hypotheses": "The Section 7 restriction to one connected component is the implication hypothesis. Both figure captions place the restriction on the entire class.",
+      "nonvacuity": "Figures 11(b) and 12(b) exhibit connected classes of size three and nine for [2,1] and [3,2] respectively.",
+      "quantifiers": "The conjecture covers every normalized class for each positive k below n, and the connectivity test is universal over the normalized members of that class.",
+      "scope_and_credit": "Khesin and Li posed Conjecture 7.1 in the 17 June 2024 preprint. TrureTuring proved the frozen graph formulation. Physical code equivalence and general exact-size formulas are separate questions.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ae122fd92bf236a85bfa760b02ebc841bb411990fe148a532ae541fdfd6c087f",
+  "repository": "lean4human/L4H-20261209-052929-3B2D-KhesinLiConnectedEncoderClassSizes",
+  "reviewer_operation": "site-review-grF936T1vyim6N_cSEudD_PbDux8DT4tjZBrUCljiSY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The fixed arXiv v1 identifies Khesin and Li and dates the conjecture to 17 June 2024. Definition 2.7, the operations and explanations in Section 6, Claim 6.4 and the enumeration on p. 19 fix the graph carrier, moves, normalization and counting. Conjecture 7.1 and the captions on pp. 20–21 fix the parameter range, connectivity of every member and divisibility. The frozen English manuscript and the submitted Chinese wording agree with the Lean target in these clauses. The manuscript specifies every successful finite renormalization by the listed operations. Local complementation at an input or its matched pivot already preserves normalization, so the rotations used in the proof also respect the enumeration procedure when no corrective normalization is needed. The frozen target formalizes the stated Section 7 graph formulation. Physical code equivalence in Definition 6.2 and general exact sizes are separate questions. The preprint labels the general divisibility law a conjecture and gives illustrative cases. The fixed upstream theorem supplies subsequent proof credit for the full frozen target.",
+  "source_digest": "e20064c5d0c8246e9e6d83799ff93b96edc655dbcd8fed80533b6dfddfdbe849",
+  "target_id": "proposition"
+}
